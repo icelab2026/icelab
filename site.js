@@ -21,6 +21,7 @@
   let editing = false;
   let ready = false;
   let route = readRoute();
+  let stopCarousel;
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[char]);
@@ -113,7 +114,8 @@
   }
   function newsCard(row, i, scope = "") {
     const photo = pic(row.photo, "", "news-cover", i>1);
-    return '<article class="news-card'+(photo?'':' no-img')+'">'+entryLink(row, photo+'<span class="news-title">'+escapeHTML(row.title)+'</span>',"news-opener")+rowTools(row, scope)+'</article>';
+    const image = photo ? '<span class="news-frame">'+photo+'</span>' : "";
+    return '<article class="news-card'+(photo?'':' no-img')+'">'+entryLink(row, image+'<span class="news-title">'+escapeHTML(row.title)+'</span>',"news-opener")+rowTools(row, scope)+'</article>';
   }
   function itemRow(row, scope = "", brief = false) {
     const summary = brief && row.body ? '<p class="brief">'+escapeHTML(String(row.body).slice(0,135))+(row.body.length>135?"…":"")+'</p>' : "";
@@ -125,14 +127,20 @@
     return '<article class="album-tile">'+entryLink(row, pic(cover, "")+'<span class="item-title">'+escapeHTML(row.title)+'</span>',"album-opener")+meta(row,true)+rowTools(row,scope)+'</article>';
   }
   function empty() {return '<p class="empty">此栏目暂无已发布内容。</p>';}
+  function homeItem(row) {
+    const title = entryLink(row, escapeHTML(row.title), "item-title");
+    const info = row.section === 5
+      ? (row.body ? '<p class="brief">'+escapeHTML(row.body)+'</p>' : "")
+      : (row.date ? '<p class="meta">'+escapeHTML(row.date)+'</p>' : "");
+    return '<article class="item"><div class="item-content">'+title+info+'</div>'+rowTools(row,"")+'</article>';
+  }
   function home() {
     const allNews = available(0);
-    const illustrated = allNews.filter(r=>allowedURL(r.photo,true));
-    const news = (illustrated.length?illustrated:allNews).slice(0,10);
-    const strip = news.length ? '<div class="news-strip'+(news.length<3?' few':'')+'" aria-label="新闻动态">'+news.map((r,i)=>newsCard(r,i)).join("")+'</div>' : empty();
+    const news = allNews.slice(0,10);
+    const strip = news.length ? '<div class="news-carousel" role="region" aria-label="新闻动态"><div class="news-strip">'+news.map((r,i)=>newsCard(r,i)).join("")+'</div></div>' : empty();
     return '<section class="home-news">'+heading(0,allNews.length>news.length)+strip+'</section><div class="home-columns">'+onHome.slice(1).map(g=>{
       const list = available(g);
-      return '<section class="group">'+heading(g,list.length>6)+(list.slice(0,6).map(r=>itemRow(r,"",g===5)).join("")||empty())+'</section>';
+      return '<section class="group">'+heading(g,list.length>6)+(list.slice(0,6).map(homeItem).join("")||empty())+'</section>';
     }).join("")+'</div>';
   }
   function crumbs(parts) {
@@ -209,11 +217,19 @@
   }
   function draw() {
     if (!ready) return;
+    stopCarousel?.();
+    stopCarousel = undefined;
     tidyRoute();
     const row = route.item && rows.find(r=>r.id===route.item);
+    const isHome = !row && route.section === -1;
+    document.body.classList.toggle("home-view",isHome);
     renderNav();
     main.innerHTML = row ? detail(row) : route.section===-1 ? home() : route.section<0 ? directory(route.section===-2) : sectionView(route.section);
     renderFooter();
+    if (isHome) {
+      const strip = main.querySelector(".news-strip");
+      if (strip) stopCarousel = window.mountNewsCarousel(strip,{editing});
+    }
     document.title=(row?row.title+" · ":route.section===-1?"":pageLabel(route.section)+" · ")+"数字城市与人居环境实验室";
   }
   function announceRoute() {
