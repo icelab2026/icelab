@@ -1,0 +1,586 @@
+[
+  {
+    "id": "news120",
+    "section": 0,
+    "title": "实验室成果在SCI 中科院一区TOP期刊《Advanced Engineering Informatics》上发表，if：8.8",
+    "date": "2024-05-02",
+    "body": "",
+    "photo": "assets/news-aei.jpg",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=120"
+  },
+  {
+    "id": "news109",
+    "section": 0,
+    "title": "实验室成果在中科院二区SSCI 期刊《Land》上发表，if：3.9",
+    "date": "2023-07-02",
+    "body": "",
+    "photo": "assets/news-land.jpg",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "研究聚焦上海中心城区，比较建筑功能的客观分布与人们对这些功能的主观感知。研究团队先绘制功能分布图，再分析主观感知，对比两种结果的空间偏差。"
+      },
+      {
+        "type": "p",
+        "text": "商业建筑与住宅、公共建筑在分布重心上呈现差异。这样的对照为识别仅用单一数据源可能遗漏的城市功能特征提供了依据。"
+      },
+      {
+        "type": "p",
+        "text": "Jiaxin Zhang、Zhilin Yu、Yunqin Li、Xueqiang Wang。Land，2023，12(7)，1322。"
+      },
+      {
+        "type": "link",
+        "url": "https://doi.org/10.3390/land12071322",
+        "text": "阅读论文 · Land"
+      }
+    ],
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=109"
+  },
+  {
+    "id": "news103",
+    "section": 0,
+    "title": "2023年1-3月实验室工作简报",
+    "date": "2023-03-30",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=103"
+  },
+  {
+    "id": "news101",
+    "section": 0,
+    "title": "【学术研讨会】数据驱动人工智能赋能城市发展",
+    "date": "2023-03-26",
+    "body": "2022 年 12 月 17 日上午，实验室举办了主题为“数据驱动人工智能赋能城市发展”的学术研讨会。董依雯（斯坦福大学）和黄培德（卡耐基梅隆大学）受邀进行报告与交流。",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=101"
+  },
+  {
+    "id": "news97",
+    "section": 0,
+    "title": "实验室研究成果在《亚洲计算机辅助建筑设计会议CAADRIA2023》上发表",
+    "date": "2023-03-02",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=97",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "建筑师可以用语义标注指定立面的构件布局，再用一张示例照片指定希望保留的外观风格。研究把布局转换与风格迁移分步处理，借助条件生成对抗网络生成可供比较的住宅立面。"
+      },
+      {
+        "type": "p",
+        "text": "Jiaxin Zhang、Tomohiro Fukuda、Nobuyoshi Yabuki、Yunqin Li。CAADRIA 2023，第一卷，第 139–148 页。"
+      },
+      {
+        "type": "link",
+        "url": "https://doi.org/10.52842/conf.caadria.2023.1.139",
+        "text": "阅读会议论文 · CAADRIA 2023"
+      }
+    ]
+  },
+  {
+    "id": "news89",
+    "section": 0,
+    "title": "ICE Lab 2022年终小结",
+    "date": "2022-12-31",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=89"
+  },
+  {
+    "id": "news85",
+    "section": 0,
+    "title": "2022年10月实验室工作简报",
+    "date": "2022-11-03",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=85"
+  },
+  {
+    "id": "news80",
+    "section": 0,
+    "title": "2022年9月实验室工作简报",
+    "date": "2022-10-12",
+    "body": "简报记录了实验室近况和后续活动安排。",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=80"
+  },
+  {
+    "id": "news78",
+    "section": 0,
+    "title": "实验室研究成果在《Landscape and urban planning》（中科院1区Top，if=8.1）期刊上发表",
+    "date": "2022-10-03",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=78",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "团队结合街景照片、车流观测和环境传感数据，比较街道的物理步行条件与行人的主观评价。GIS 用于汇总沿街的步行指数、噪声和照明，语义分割用于估算绿量、围合程度及相对步行宽度。"
+      },
+      {
+        "type": "p",
+        "text": "Yunqin Li、Nobuyoshi Yabuki、Tomohiro Fukuda。Landscape and Urban Planning，第 230 卷，104603。"
+      },
+      {
+        "type": "link",
+        "url": "https://doi.org/10.1016/j.landurbplan.2022.104603",
+        "text": "阅读论文 · Landscape and Urban Planning"
+      }
+    ]
+  },
+  {
+    "id": "news74",
+    "section": 0,
+    "title": "计算机技术交叉下的建筑类专业升学就业分享交流会",
+    "date": "2022-09-09",
+    "body": "2022 年 8 月 27 日，数字城市与人居环境实验室邀请黄培德和陈豪分享海外求学与科研经历，并讨论计算机技术与建筑类专业交叉背景下的升学就业。",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=74"
+  },
+  {
+    "id": "pub119",
+    "section": 1,
+    "title": "利用 ViT 和线条整合改进立面解析",
+    "date": "2024-03-22",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=119",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "在建筑密集或立面斜向入镜的街景里，如何识别立面构件的边界？研究者整理了 602 张高分辨率街景图像及其标注，建立了面向复杂场景的 CFP 立面解析数据集。"
+      },
+      {
+        "type": "p",
+        "text": "团队以视觉 Transformer 获取分割结果，并利用检测出的线条和立面几何特征修正边界，在三个立面数据集上检验了该方法。"
+      },
+      {
+        "type": "p",
+        "text": "Bowen Wang、Jiaxin Zhang、Ran Zhang、Yunqin Li、Liangzhi Li、Yuta Nakashima。Advanced Engineering Informatics，2024，第 60 卷，102463。"
+      },
+      {
+        "type": "link",
+        "url": "https://doi.org/10.1016/j.aei.2024.102463",
+        "text": "阅读论文 · Advanced Engineering Informatics"
+      }
+    ]
+  },
+  {
+    "id": "pub118",
+    "section": 1,
+    "title": "一种用于室内光环境的反馈设计的虚拟现实工具",
+    "date": "2024-03-22",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=118"
+  },
+  {
+    "id": "pub111",
+    "section": 1,
+    "title": "推进城市更新：使用稳定扩散模型自动生成历史骑楼立面",
+    "date": "2023-10-13",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=111",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "研究以历史骑楼立面为对象，把不同风格的图像分类、标注并建立训练集。在稳定扩散模型上，研究者用 LoRA 调整立面风格，再用 ControlNet 对生成图像施加约束，以便比较不同更新方案。"
+      },
+      {
+        "type": "p",
+        "text": "预印本作者为 Zheyuan Kuang、Jiaxin Zhang、Yiying Huang 和 Yunqin Li。"
+      },
+      {
+        "type": "link",
+        "url": "https://arxiv.org/abs/2311.11590",
+        "text": "查看论文预印本 · arXiv"
+      }
+    ]
+  },
+  {
+    "id": "pub110",
+    "section": 1,
+    "title": "揭示城市建筑功能的客观测度和主观感知中的偏见：一种针对城市空间感知的机器学习方法",
+    "date": "2023-07-02",
+    "body": "",
+    "photo": "",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "研究聚焦上海中心城区，比较建筑功能的客观分布与人们对这些功能的主观感知。研究团队先绘制功能分布图，再分析主观感知，对比两种结果的空间偏差。"
+      },
+      {
+        "type": "p",
+        "text": "商业建筑与住宅、公共建筑在分布重心上呈现差异。这样的对照为识别仅用单一数据源可能遗漏的城市功能特征提供了依据。"
+      },
+      {
+        "type": "p",
+        "text": "Jiaxin Zhang、Zhilin Yu、Yunqin Li、Xueqiang Wang。Land，2023，12(7)，1322。"
+      },
+      {
+        "type": "link",
+        "url": "https://doi.org/10.3390/land12071322",
+        "text": "阅读论文 · Land"
+      }
+    ],
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=110"
+  },
+  {
+    "id": "pub91",
+    "section": 1,
+    "title": "根据用户提供的语义标签合成风格相近的住宅外墙",
+    "date": "2023-03-01",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=91",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "建筑师可以用语义标注指定立面的构件布局，再用一张示例照片指定希望保留的外观风格。研究把布局转换与风格迁移分步处理，借助条件生成对抗网络生成可供比较的住宅立面。"
+      },
+      {
+        "type": "p",
+        "text": "Jiaxin Zhang、Tomohiro Fukuda、Nobuyoshi Yabuki、Yunqin Li。CAADRIA 2023，第一卷，第 139–148 页。"
+      },
+      {
+        "type": "link",
+        "url": "https://doi.org/10.52842/conf.caadria.2023.1.139",
+        "text": "阅读会议论文 · CAADRIA 2023"
+      }
+    ]
+  },
+  {
+    "id": "pub81",
+    "section": 1,
+    "title": "整合GIS、深度学习和环境传感器的城市街道步行能力多标准评估",
+    "date": "2022-10-18",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=81",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "团队结合街景照片、车流观测和环境传感数据，比较街道的物理步行条件与行人的主观评价。GIS 用于汇总沿街的步行指数、噪声和照明，语义分割用于估算绿量、围合程度及相对步行宽度。"
+      },
+      {
+        "type": "p",
+        "text": "Yunqin Li、Nobuyoshi Yabuki、Tomohiro Fukuda。Landscape and Urban Planning，第 230 卷，104603。"
+      },
+      {
+        "type": "link",
+        "url": "https://doi.org/10.1016/j.landurbplan.2022.104603",
+        "text": "阅读论文 · Landscape and Urban Planning"
+      }
+    ]
+  },
+  {
+    "id": "lead34",
+    "section": 2,
+    "title": "张嘉新",
+    "date": "",
+    "body": "数字城市与人居环境实验室负责人。",
+    "photo": "",
+    "sub": "实验室负责人",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=34"
+  },
+  {
+    "id": "prof44",
+    "title": "刘伟德",
+    "section": 2,
+    "sub": "合作学者",
+    "date": "2022-08-21",
+    "body": "官网在 2022 年刊载的简介中记载，刘伟德为南洋理工大学计算机科学与工程博士、新加坡科技局高级研究员。",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=44"
+  },
+  {
+    "id": "prof45",
+    "title": "陈悊",
+    "section": 2,
+    "sub": "合作学者",
+    "date": "2022-08-21",
+    "body": "官网在 2022 年刊载的简介中记载，陈悊为京都大学情报学研究科计算机视觉实验室博士候选人。",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=45"
+  },
+  {
+    "id": "stu43",
+    "title": "胡瑾瑜",
+    "section": 2,
+    "sub": "实验室学生",
+    "date": "2022-08-15",
+    "body": "",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=43"
+  },
+  {
+    "id": "stu107",
+    "title": "邝哲源",
+    "section": 2,
+    "sub": "实验室学生",
+    "date": "2023-04-15",
+    "body": "",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=107"
+  },
+  {
+    "id": "stu108",
+    "title": "黄灵珊",
+    "section": 2,
+    "sub": "实验室学生",
+    "date": "2023-04-15",
+    "body": "",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=108"
+  },
+  {
+    "id": "stu104",
+    "title": "谢雨辰",
+    "section": 2,
+    "sub": "实验室学生",
+    "date": "2023-04-15",
+    "body": "",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=104"
+  },
+  {
+    "id": "stu106",
+    "title": "黄怡莹",
+    "section": 2,
+    "sub": "实验室学生",
+    "date": "2023-04-15",
+    "body": "",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=106"
+  },
+  {
+    "id": "stu99",
+    "title": "余致林",
+    "section": 2,
+    "sub": "实验室学生",
+    "date": "2023-03-21",
+    "body": "",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=99"
+  },
+  {
+    "id": "stu83",
+    "title": "沈潇",
+    "section": 2,
+    "sub": "实验室学生",
+    "date": "2022-10-21",
+    "body": "",
+    "photo": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=83"
+  },
+  {
+    "id": "proj90",
+    "section": 3,
+    "title": "面向复杂环境的动态目标识别与特征分析",
+    "date": "2023-01-23",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=90"
+  },
+  {
+    "id": "course117",
+    "section": 4,
+    "title": "建筑类专业外语-2024春",
+    "date": "2024-02-24",
+    "body": "",
+    "photo": "",
+    "term": "2024年春季",
+    "teacher": "",
+    "materials": [
+      {
+        "name": "专业外语课件-2024春-3.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610225598521507191.pdf"
+      },
+      {
+        "name": "专业外语课件-2024春-2.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610256848926179301.pdf"
+      },
+      {
+        "name": "专业外语课件-2024春-1.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610334973606306835.pdf"
+      },
+      {
+        "name": "专业外语课件-2024春-5.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610481848091291914.pdf"
+      },
+      {
+        "name": "专业外语课件-2024春-4.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610544349055934306.pdf"
+      },
+      {
+        "name": "专业外语课件-2024春-9.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610578723703363079.pdf"
+      },
+      {
+        "name": "专业外语课件-2024春-10.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610777163687789489.pdf"
+      },
+      {
+        "name": "专业外语课件-2024春-11.pdf",
+        "url": "http://icelab.org.cn/upload/file/20240224/6384437610833413004216728.pdf"
+      }
+    ],
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/DownloadDetail.aspx?ID=117"
+  },
+  {
+    "id": "course113",
+    "section": 4,
+    "title": "环境心理学",
+    "date": "2023-11-22",
+    "body": "",
+    "photo": "",
+    "materials": [],
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/DownloadDetail.aspx?ID=113"
+  },
+  {
+    "id": "course98",
+    "section": 4,
+    "title": "建筑类专业外语-2023春",
+    "date": "2023-03-15",
+    "body": "",
+    "photo": "",
+    "term": "2023年春季",
+    "materials": [],
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/DownloadDetail.aspx?ID=98"
+  },
+  {
+    "id": "course77",
+    "section": 4,
+    "title": "城市大数据教学课程",
+    "date": "2022-09-16",
+    "body": "",
+    "photo": "",
+    "materials": [],
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/DownloadDetail.aspx?ID=77"
+  },
+  {
+    "id": "meet100",
+    "section": 5,
+    "title": "【学术研讨会】数据驱动人工智能赋能城市发展",
+    "date": "2023-03-26",
+    "body": "2022 年 12 月 17 日上午，实验室举办了主题为“数据驱动人工智能赋能城市发展”的学术研讨会。董依雯（斯坦福大学）和黄培德（卡耐基梅隆大学）受邀进行报告与交流。",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=100"
+  },
+  {
+    "id": "meet75",
+    "section": 5,
+    "title": "计算机技术交叉下的建筑类专业升学就业分享交流会",
+    "date": "",
+    "body": "2022 年 8 月 27 日，数字城市与人居环境实验室邀请黄培德和陈豪分享海外求学与科研经历，并讨论计算机技术与建筑类专业交叉背景下的升学就业。",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=75"
+  },
+  {
+    "id": "res76",
+    "section": 6,
+    "title": "实验室设备概况",
+    "date": "2022-09-16",
+    "body": "",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=76"
+  },
+  {
+    "id": "about2",
+    "section": 7,
+    "title": "关于我们",
+    "date": "",
+    "body": "数字城市与人居环境实验室聚焦城镇化过程中的人居环境质量，运用跨学科方法开展测度、监测和分析，为江西的建筑与城市规划、更新决策提供依据。\n\n实验室的研究方向包括：\n（1）基于计算机科学和测绘科学的城市建成环境实体要素测度方法。\n（2）基于环境行为学理论的人行为的主动感知测度方法。\n（3）城市空间与人居环境评估与分析。\n（4）面向建设更好的人居环境研发设计策略和支持系统。",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/AboutUs.aspx?ClassID=2"
+  },
+  {
+    "id": "brief103",
+    "section": 8,
+    "title": "2023年1-3月实验室工作简报",
+    "date": "2023-03-30",
+    "body": "",
+    "photo": "",
+    "sub": "2023年",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=103"
+  },
+  {
+    "id": "brief85",
+    "section": 8,
+    "title": "2022年10月实验室工作简报",
+    "date": "2022-11-03",
+    "body": "",
+    "photo": "",
+    "sub": "2022年",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=85"
+  },
+  {
+    "id": "brief80",
+    "section": 8,
+    "title": "2022年9月实验室工作简报",
+    "date": "2022-10-12",
+    "body": "简报记录了实验室近况和后续活动安排。",
+    "photo": "",
+    "sub": "2022年",
+    "originalUrl": "http://icelab.org.cn/NewsDetail.aspx?ID=80"
+  },
+  {
+    "id": "contact12",
+    "section": 10,
+    "title": "实验室联系方式",
+    "date": "",
+    "body": "电子邮箱：zjx_archi_ncu@qq.com",
+    "photo": "",
+    "sub": "",
+    "originalUrl": "http://icelab.org.cn/About.aspx?ClassID=12"
+  },
+  {
+    "id": "link1",
+    "section": 11,
+    "title": "南昌大学建筑与设计学院",
+    "date": "",
+    "body": "",
+    "photo": "",
+    "url": "https://jzysjxy.ncu.edu.cn/index.htm",
+    "sub": "",
+    "originalUrl": "https://jzysjxy.ncu.edu.cn/index.htm"
+  },
+  {
+    "id": "link2",
+    "section": 11,
+    "title": "南昌大学",
+    "date": "",
+    "body": "",
+    "photo": "",
+    "url": "http://www.ncu.edu.cn/",
+    "sub": "",
+    "originalUrl": "http://www.ncu.edu.cn/"
+  }
+]
