@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>官网内容管理 · ICE LAB</title>
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+<header>
+  <div class="brand"><a href="./index.html" title="前往公开网站">ICE LAB</a><span>内容管理</span></div>
+  <nav id="modes" aria-label="页面模式">
+    <button type="button" data-mode="edit" aria-pressed="true">编辑页面</button>
+    <button type="button" data-mode="preview" aria-pressed="false">预览草稿</button>
+    <button type="button" data-mode="live" aria-pressed="false">已发布</button>
+  </nav>
+  <div class="toolbar">
+    <button type="button" id="bin">回收站</button><button type="button" id="account">连接 GitHub</button>
+    <button type="button" id="publish" class="primary" disabled>发布更改</button>
+  </div>
+</header>
+<div class="statebar"><p id="status" role="status" aria-live="polite">正在读取网站内容…</p><span id="dirty"></span></div>
+<div id="workspace">
+  <aside id="editor" hidden aria-label="编辑内容">
+    <div class="editor-head"><span id="sectionName"></span><h1 id="editTitle"></h1></div>
+    <form id="form">
+      <div id="fields"></div>
+      <div class="actions">
+        <button id="save" class="primary" type="submit">保存草稿</button>
+        <button id="look" type="button">预览效果</button><button type="button" id="cancel">取消</button>
+      </div>
+    </form>
+  </aside>
+  <section id="pagepane" aria-label="网站页面">
+    <div id="previewActions" hidden><strong>当前稿件预览</strong><div class="toolbar"><button type="button" id="resume">继续编辑</button><button type="button" class="primary" id="savePreview">保存草稿</button></div></div>
+    <iframe id="page" title="官网页面" src="about:blank"></iframe>
+  </section>
+</div>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="closeDialog" type="button">关闭</button></div>
+  <div id="dialogBody"></div>
+</dialog>
+<script type="module" src="./admin.js"></script>
+</body></html>
