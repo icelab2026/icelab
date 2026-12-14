@@ -16,3 +16,14 @@ nav,.toolbar,.actions,.mini-actions{display:flex;align-items:center;flex-wrap:wr
 dialog{width:min(490px,calc(100% - 28px));max-height:80dvh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 40px #14201b30;padding:18px;color:inherit}dialog::backdrop{background:#16271f50}.dialog-head{display:flex;align-items:start;justify-content:space-between;gap:12px}.dialog-head h2{margin-bottom:12px}.dialog-error{color:#902e26;font-size:14px;overflow-wrap:anywhere}.dialog-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.dialog-row span{min-width:0}
 @media(max-width:760px){body{display:flex;flex-direction:column;min-height:100dvh}header{padding:8px 12px;gap:5px 10px}nav,.toolbar{gap:4px}.brand span{font-size:13px}#workspace{height:calc(100dvh - 138px);min-height:360px;flex:1 0 auto}#editor{width:100%;border:0;overflow:visible;padding:16px}#editor:not([hidden]) + #pagepane{display:none}#editor:not([hidden]){height:auto}#workspace:has(#editor:not([hidden])){height:auto}#pagepane{min-height:65dvh}button{min-height:34px;padding:6px 9px}.actions{bottom:0}}
 @media(pointer:coarse){button{min-height:42px}}
+
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(145deg,#e5efeb,#f7f9f8 65%)}
+#signin{width:min(100%,420px);padding:clamp(24px,5vw,42px);background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 38px #17382e0b;font-size:14px}
+#signin .wordmark{font:700 27px Georgia,serif;letter-spacing:.04em;text-decoration:none}
+#signin p{line-height:1.7;color:var(--gray);margin:6px 0}
+#signin h1{font-size:23px;margin:30px 0 22px}
+#credential,#enter{width:100%;min-height:46px;font-size:16px}
+#credential{margin-top:8px;padding:10px 12px;border:1px solid #adbfba;border-radius:6px}
+#loginStatus{color:#a02d23;line-height:1.55;margin:12px 0}
+#signin details{margin:22px 0;border-bottom:1px solid var(--line);padding-bottom:20px}
+#signin summary{cursor:pointer;color:var(--teal)}

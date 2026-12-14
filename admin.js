@@ -1,5 +1,5 @@
-import {connect, publish} from "./publisher.js";
-import {repository, branch} from "./site-config.js";
+import {login, connect, publish} from "./publisher.js?v=login1";
+
 
 const sections = ["新闻动态", "研究成果", "研究成员", "在研课题", "课程教学", "研讨会议", "工具资源", "关于我们", "工作简报", "实验室相册", "联系我们", "友情链接"];
 const nouns = ["新闻", "成果", "成员", "课题", "课程", "会议", "资源", "介绍", "简报", "相册", "联系方式", "友情链接"];
@@ -76,42 +76,26 @@ async function apply(next) {
   await writeStore(next);
   draft = next;
 }
-async function fetchSite() {
-  const r = await fetch("./content/site.json",{cache:"no-store"});
-  if (!r.ok) throw new Error("官网内容暂时无法读取，请刷新重试。");
-  const rows = await r.json();
-  if (!Array.isArray(rows)) throw new Error("官网内容格式异常。");
-  return rows;
-}
-async function restoreCleanDraft(saved) {
-  if (!publishedRows || saved.workingHash!==saved.baseHash) return saved;
-  const hash=await digest(publishedRows);
-  if (hash===saved.baseHash) return saved;
-  if (saved.baseSha) {
-    // Pages can temporarily serve an earlier deployment after a successful publish.
-    // Only accept its different contents once they also match the repository.
-    try {
-      const response=await fetch("https://api.github.com/repos/"+repository+"/contents/content/site.json?ref="+encodeURIComponent(branch),{
-        headers:{Accept:"application/vnd.github.raw+json"}, cache:"no-store", credentials:"omit", redirect:"error",
-        referrerPolicy:"no-referrer", signal:globalThis.AbortSignal?.timeout?.(6000)
-      });
-      if (!response.ok || await digest(await response.json())!==hash) return saved;
-    } catch { return saved; }
-  }
-  return {...saved,rows:copy(publishedRows),workingHash:hash,baseHash:hash,baseSha:null};
-}
-async function initialize() {
+async function initialize(snapshot) {
   let saved = null;
-  try {db = await openStore(); saved = await readStore();} catch {db = null; storageWarning = "此浏览器只在当前标签页保留草稿。";}
-  try {publishedRows = await fetchSite();} catch (error) {if (!saved) throw error;}
-  if (saved) {draft=await restoreCleanDraft(saved); revision=saved.revision;}
-  else {
-    const hash = await digest(publishedRows);
-    draft = {rows:copy(publishedRows), trash:[], baseHash:hash, workingHash:hash, baseSha:null};
+  try {
+    db = await openStore();
+    saved = await readStore();
+  } catch {
+    db = null;
+    storageWarning = "此浏览器只在当前标签页保留草稿。";
   }
+  publishedRows = snapshot.rows;
+  const hash = await digest(publishedRows);
+  revision = saved?.revision || 0;
+  const pending = saved && saved.workingHash !== saved.baseHash && saved.workingHash !== hash;
+  remoteConflict = !!pending && saved.baseHash !== hash;
+  draft = pending ? {...saved, baseSha:remoteConflict ? null : snapshot.sha} :
+    {rows:copy(publishedRows), trash:saved?.trash || [], baseHash:hash, workingHash:hash, baseSha:snapshot.sha};
   frame.src="./index.html?preview=1&v=details1";
   draw();
-  status(saved && hasChanges() ? "已恢复本机草稿。" : "点栏目旁的新增，或点条目旁的编辑。");
+  status(remoteConflict ? "远端内容已更新，请在账户中导出草稿并核对最新版。" :
+    pending ? "已恢复本机草稿。" : "点栏目旁的新增，或点条目旁的编辑。");
 }
 function workingRows() {
   if (!work) return draft.rows;
@@ -132,7 +116,7 @@ function draw() {
     node.disabled=!!work||busy||!draft||(node.dataset.mode==="live"&&!publishedRows);
     node.setAttribute("aria-pressed",String(mode===node.dataset.mode));
   }
-  byId("account").textContent = token?"GitHub 连接":"连接 GitHub";
+  byId("logout").disabled=busy;
   byId("account").disabled=busy||!!work||!draft;
   byId("publish").disabled=busy||!!work||!hasChanges()||remoteConflict;
   byId("bin").textContent = "回收站"+(draft?.trash.length?"（"+draft.trash.length+"）":"");
@@ -482,27 +466,7 @@ async function acceptRemote(snapshot) {
   publishedRows=copy(snapshot.rows);
 }
 function openAccount() {
-  renderDialog(token?"GitHub 发布连接":"连接 GitHub",body=>{
-    if(!token){
-      if(location.protocol!=="https:"){
-        body.append(element("p","请通过 HTTPS 打开官网后台后再连接 GitHub。","help"));return;
-      }
-      const text=element("p","请使用对此仓库有写入权限的 GitHub 账号生成细粒度令牌，只选本网站仓库，将 Contents 设为 Read and write。令牌只在本页临时使用，关闭页面后需重新连接。","help");
-      const guide=element("a","在 GitHub 创建细粒度令牌");guide.href="https://github.com/settings/personal-access-tokens/new";guide.target="_blank";guide.rel="noopener noreferrer";
-      const auth=element("form"),wrap=element("label","GitHub 访问令牌","field"),input=element("input");
-      input.type="password";input.autocomplete="off";input.spellcheck=false;input.required=true;wrap.append(input);
-      const go=element("button","连接","primary");go.type="submit";auth.append(wrap,go);body.append(text,guide,auth);
-      auth.addEventListener("submit",e=>{
-        e.preventDefault();if(location.protocol!=="https:"||!input.value.trim()||busy)return;
-        const value=input.value.trim();input.value="";
-        run(async()=>{
-          const snapshot=await connect(value);
-          await acceptRemote(snapshot);token=value;dialog.close();
-          if(remoteConflict){status("远端内容已更新，本地草稿已保留。");openAccount();}
-          else status("已连接 GitHub。可以预览草稿后发布。");
-        });
-      });
-    }else{
+  renderDialog("管理员账户",body=>{
       body.append(element("p",remoteConflict?"其他人已修改网站，当前草稿仍在本机。可以先导出草稿留存，再载入最新版本；之后可在最新内容上重新编辑。":"已连接 GitHub。发布时将提交到此网站仓库。","help"));
       const ops=element("div",undefined,"toolbar");
       ops.append(button("导出本机草稿",exportDraft));
@@ -513,9 +477,7 @@ function openAccount() {
           publishedRows=copy(snapshot.rows);remoteConflict=false;route={section:-1,sub:"",item:null};status("已载入 GitHub 最新内容。");
         },true);
       }));
-      ops.append(button("断开连接",()=>{token="";remoteConflict=false;dialog.close();draw();status("已断开 GitHub，草稿仍在本机。");}));
       body.append(ops);
-    }
   });
 }
 function startPublish() {
@@ -569,4 +531,46 @@ byId("account").addEventListener("click",openAccount);
 byId("bin").addEventListener("click",openTrash);
 byId("publish").addEventListener("click",startPublish);
 window.addEventListener("beforeunload",e=>{if(uncommitted||busy||(hasChanges()&&storageWarning)){e.preventDefault();e.returnValue="";}});
-initialize().catch(err=>{draw();status(err.message||"无法读取官网。");});
+const credential = byId("credential");
+const enter = byId("enter");
+const loginStatus = byId("loginStatus");
+byId("signin").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (enter.disabled) return;
+  const value = credential.value.trim();
+  credential.value = "";
+  credential.disabled = enter.disabled = true;
+  loginStatus.textContent = "正在验证仓库权限…";
+  try {
+    const snapshot = await login(value);
+    token = value;
+    await initialize(snapshot);
+    byId("login").hidden = true;
+    byId("management").hidden = false;
+    if (remoteConflict) openAccount();
+  } catch (error) {
+    token = "";
+    draft = null;
+    loginStatus.textContent = error.code ? error.message : "登录失败，请稍后重试。";
+    credential.disabled = enter.disabled = false;
+    credential.focus();
+  }
+});
+byId("logout").addEventListener("click", () => {
+  if (busy) return;
+  if ((uncommitted || (hasChanges() && storageWarning)) &&
+      !window.confirm("退出将丢失尚未保存的修改，确定退出吗？")) return;
+  uncommitted = false;
+  token = "";
+  draft = null;
+  byId("management").hidden = true;
+  location.reload();
+});
+window.addEventListener("pagehide", () => {
+  token = "";
+  credential.value = "";
+  byId("management").hidden = true;
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) location.reload();
+});

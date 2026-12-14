@@ -48,7 +48,7 @@ async function request(token, path, body) {
       typeof branch !== 'string' || !branch.trim()) {
     throw failure('CONFIG', '网站尚未配置用于发布内容的 GitHub 仓库或分支。');
   }
-  const url = 'https://api.github.com/repos/' + repository + '/' + path;
+  const url = 'https://api.github.com/repos/' + repository + (path ? '/' + path : '');
   const headers = {
     Accept: path.startsWith(contentPath + '?') ? 'application/vnd.github.object+json' : 'application/vnd.github+json',
     Authorization: 'Bearer ' + token.trim(),
@@ -92,6 +92,14 @@ async function request(token, path, body) {
     if (body) throw failure('UNKNOWN_RESULT', 'GitHub 响应不完整。请重新连接，核对仓库中的版本。');
     throw failure('FORMAT', 'GitHub 响应不完整。请重新连接仓库。');
   }
+}
+
+export async function login(token) {
+  const repo = await request(token, '');
+  if (repo?.full_name?.toLowerCase() !== repository.toLowerCase() || repo.permissions?.push !== true) {
+    throw failure('FORBIDDEN', '此账号没有实验室仓库的写入权限，请使用管理员令牌。');
+  }
+  return connect(token);
 }
 
 export async function connect(token) {

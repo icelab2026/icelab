@@ -5,9 +5,27 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <title>官网内容管理 · ICE LAB</title>
-  <link rel="stylesheet" href="./admin.css">
+  <link rel="stylesheet" href="./admin.css?v=login1">
 </head>
 <body>
+<main id="login">
+  <form id="signin" autocomplete="off">
+    <a href="./" class="wordmark">ICE LAB</a>
+    <p>数字城市与人居环境实验室</p>
+    <h1>管理后台登录</h1>
+    <label for="credential">GitHub 访问令牌</label>
+    <input id="credential" type="password" required autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="粘贴管理员令牌">
+    <div id="loginStatus" role="status" aria-live="polite"></div>
+    <button type="submit" class="primary" id="enter">登录</button>
+    <details>
+      <summary>首次登录如何获取令牌？</summary>
+      <p>使用有写入权限的 GitHub 账号，选择 icelab2026 下的 icelab 仓库，将 Contents 设为 Read and write。令牌仅在当前页面使用。</p>
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">前往 GitHub 创建令牌 ↗</a>
+    </details>
+    <a href="./">← 返回官网</a>
+  </form>
+</main>
+<div id="management" hidden>
 <header>
   <div class="brand"><a href="./index.html" title="前往公开网站">ICE LAB</a><span>内容管理</span></div>
   <nav id="modes" aria-label="页面模式">
@@ -16,7 +34,7 @@
     <button type="button" data-mode="live" aria-pressed="false">已发布</button>
   </nav>
   <div class="toolbar">
-    <button type="button" id="bin">回收站</button><button type="button" id="account">连接 GitHub</button>
+    <button type="button" id="bin">回收站</button><button type="button" id="account">账户</button><button type="button" id="logout">退出登录</button>
     <button type="button" id="publish" class="primary" disabled>发布更改</button>
   </div>
 </header>
@@ -41,5 +59,6 @@
   <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="closeDialog" type="button">关闭</button></div>
   <div id="dialogBody"></div>
 </dialog>
-<script type="module" src="./admin.js?v=details1"></script>
+</div>
+<script type="module" src="./admin.js?v=login1"></script>
 </body></html>
