@@ -9,6 +9,7 @@
   const moreSections = [1, 3, 4, 5, 6];
   const onHome = [0, 1, 3, 4, 5, 6];
   const pageSize = 18;
+  const oldBulletins = new Map([["brief103","brief102"],["brief85","brief84"],["brief80","brief79"]]);
   const main = document.getElementById("main");
   const nav = document.getElementById("nav");
   const footer = document.getElementById("footer");
@@ -31,6 +32,7 @@
     const raw = value.trim();
     if (image && /^data:image\/(png|jpe?g|webp|gif);base64,[a-z\d+/=\s]+$/i.test(raw)) return raw;
     if (/[\x00-\x1f\\]/.test(raw) || raw.startsWith("//")) return "";
+    if (!image && /^(?:mailto:[^\s@?#]+@[^\s@?#]+|tel:\+?[\d() .-]+)$/i.test(raw)) return raw;
     try {
       const u = new URL(raw, base);
       if (u.username || u.password || !["http:", "https:"].includes(u.protocol)) return "";
@@ -41,11 +43,13 @@
   function normalRows(values) {
     return Array.isArray(values) ? values.filter(row => row && typeof row.id === "string" && typeof row.title === "string" && Number.isInteger(row.section) && groups[row.section]) : [];
   }
-  function readRoute() {
-    const p = new URLSearchParams(location.search);
+  function readRoute(search = location.search) {
+    const p = new URLSearchParams(search);
     const section = p.get("section");
     const n = section && /^-?\d+$/.test(section) ? Number(section) : -1;
-    return {section: n >= -3 && n < groups.length ? n : -1, sub:p.get("sub") || "", item:p.get("item") || null, page:Math.max(1, Number.parseInt(p.get("page"), 10) || 1)};
+    const id = p.get("item");
+    const item = oldBulletins.has(id) && !rows.some(r=>r.id===id) ? oldBulletins.get(id) : id;
+    return {section: n >= -3 && n < groups.length ? n : -1, sub:p.get("sub") || "", item:item || null, page:Math.max(1, Number.parseInt(p.get("page"), 10) || 1)};
   }
   function urlFor({section = -1, sub = "", item = null, page = 1}) {
     const u = new URL(base);
@@ -63,19 +67,40 @@
     const url = allowedURL(raw);
     return url ? '<a' + (className ? ' class="'+className+'"' : '') + ' href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(label)+'</a>' : '';
   }
+  function contentLink(html, raw) {
+    const url = allowedURL(raw);
+    if (!url) return html;
+    const target = new URL(url);
+    if (target.origin===base.origin && [base.pathname,base.pathname+"index.html"].includes(target.pathname) &&
+        (target.searchParams.has("item") || target.searchParams.has("section"))) {
+      let destination=readRoute(target.search);
+      if (destination.item) {
+        const row=rows.find(r=>r.id===destination.item);
+        if(!row)return html;
+        destination={section:row.section,sub:row.sub,item:row.id};
+      }
+      return '<a data-route href="'+escapeHTML(urlFor(destination))+'">'+html+'</a>';
+    }
+    if (["mailto:","tel:"].includes(target.protocol)) return '<a href="'+escapeHTML(url)+'">'+html+'</a>';
+    return '<a href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+html+'</a>';
+  }
   function pic(raw, alt, className = "", lazy = true) {
     const src = allowedURL(raw, true);
     return src ? '<img src="'+escapeHTML(src)+'" alt="'+escapeHTML(alt)+'"'+(className?' class="'+className+'"':'')+(lazy?' loading="lazy"':'')+' decoding="async">' : "";
   }
+  function inlineText(part) {
+    return Array.isArray(part.runs) && part.runs.length
+      ? part.runs.map(run=>contentLink(escapeHTML(run.text),run.url)).join("") : escapeHTML(part.text);
+  }
   function choices(section) {
     if (!Object.hasOwn(subgroups, section)) return [];
-    return [...new Set([...subgroups[section], ...rows.filter(r=>r.section===section && r.sub).map(r=>r.sub)])];
+    return [...new Set([...subgroups[section], ...available(section).filter(r=>r.sub).map(r=>r.sub)])];
   }
   function pageLabel(section) {
     return section===-1 ? "首页" : section===-2 ? "更多" : section===-3 ? "网站地图" : groups[section];
   }
   function available(section, sub = "") {
-    return rows.filter(row=>row.section===section && (!sub || row.sub===sub));
+    return rows.filter(row=>row.section===section && !row.hiddenFromList && (!sub || row.sub===sub));
   }
   function send(type, data = {}) {
     if (framed) window.parent.postMessage({type, ...data}, location.origin);
@@ -118,9 +143,12 @@
     return '<article class="news-card'+(photo?'':' no-img')+'">'+entryLink(row, image+'<span class="news-title">'+escapeHTML(row.title)+'</span>',"news-opener")+rowTools(row, scope)+'</article>';
   }
   function itemRow(row, scope = "", brief = false) {
-    const summary = brief && row.body ? '<p class="brief">'+escapeHTML(String(row.body).slice(0,135))+(row.body.length>135?"…":"")+'</p>' : "";
+    const excerpt = row.summary || row.body || "";
+    const teaser = row.section===2 || excerpt.length<=135 ? excerpt : excerpt.slice(0,135)+"…";
+    const summary = brief && teaser ? '<p class="brief">'+escapeHTML(teaser)+'</p>' : "";
     const primary = row.section===11 && !editing ? external(row.title,row.url,"item-title") : "";
-    return '<article class="item"><div class="item-content">'+(primary||entryLink(row, escapeHTML(row.title),"item-title"))+meta(row)+summary+'</div>'+rowTools(row,scope)+'</article>';
+    const portrait = row.section===2 ? pic(row.photo,"","member-photo") : "";
+    return '<article class="item"><div class="item-content'+(portrait?' member-entry':'')+'">'+(primary||entryLink(row, portrait+escapeHTML(row.title),"item-title"))+meta(row)+summary+'</div>'+rowTools(row,scope)+'</article>';
   }
   function albumTile(row, scope) {
     const cover = row.photos?.[0]?.src || row.photo;
@@ -129,8 +157,9 @@
   function empty() {return '<p class="empty">此栏目暂无已发布内容。</p>';}
   function homeItem(row) {
     const title = entryLink(row, escapeHTML(row.title), "item-title");
+    const excerpt = row.summary || row.body;
     const info = row.section === 5
-      ? (row.body ? '<p class="brief">'+escapeHTML(row.body)+'</p>' : "")
+      ? (excerpt ? '<p class="brief">'+escapeHTML(excerpt)+'</p>' : "")
       : (row.date ? '<p class="meta">'+escapeHTML(row.date)+'</p>' : "");
     return '<article class="item"><div class="item-content">'+title+info+'</div>'+rowTools(row,"")+'</article>';
   }
@@ -162,13 +191,43 @@
     const list = available(g,route.sub);
     if ((g===7 || g===10) && list.length===1) return detail(list[0],true);
     const entries = list.slice((route.page-1)*pageSize,route.page*pageSize);
-    const content = groups[g] && (g===0 ? '<div class="section-news">'+entries.map((r,i)=>newsCard(r,i,route.sub)).join("")+'</div>' : g===9 ? '<div class="album-grid">'+entries.map(r=>albumTile(r,route.sub)).join("")+'</div>' : entries.map(r=>itemRow(r,route.sub,[2,5,7,10].includes(g))).join(""));
-    return crumbs([escapeHTML(groups[g])])+'<div class="category-header">'+pageTitle(g)+add(g,route.sub)+'</div>'+filters(g)+(entries.length?content:empty())+pagination(list.length);
+    const content = groups[g] && (g===0 ? '<div class="section-news">'+entries.map((r,i)=>newsCard(r,i,route.sub)).join("")+'</div>' : g===9 ? '<div class="album-grid">'+entries.map(r=>albumTile(r,route.sub)).join("")+'</div>' : entries.map(r=>itemRow(r,route.sub,[2,5,7,10].includes(g) || (g===4 && r.summary))).join(""));
+    const intro = !route.sub && route.page===1 && rows.find(r=>r.section===g && r.sectionIntro);
+    const introduction = intro ? '<section class="section-intro article-content" aria-label="栏目介绍">'+articleBody(intro)+rowTools(intro,"",false)+'</section>' : "";
+    return crumbs([escapeHTML(groups[g])])+'<div class="category-header">'+pageTitle(g)+add(g,route.sub)+'</div>'+filters(g)+introduction+(entries.length?content:empty())+pagination(list.length);
   }
   function directory(moreOnly) {
     const title = moreOnly ? "更多" : "网站地图";
     const sections = moreOnly ? moreSections : [...new Set([...topSections.filter(x=>x>=0),...onHome,10,11])];
     return crumbs([title])+'<h1 class="page-title">'+title+'</h1>'+sections.map(g=>'<section class="directory-group"><h2>'+link(moreOnly&&g===6?"数据资源":groups[g],{section:g})+'</h2>'+choices(g).map(s=>link(s,{section:g,sub:s})).join("")+'</section>').join("");
+  }
+  function articleBody(row) {
+    const blocks = Array.isArray(row.blocks) ? row.blocks : [];
+    const text = typeof row.body === "string" ? row.body.trim().split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+escapeHTML(p)+'</p>').join("") : "";
+    return text + blocks.map(b=>{
+      if(!b||typeof b!=="object") return "";
+      if(b.type==="p") {
+        const prose = inlineText(b);
+        return prose ? '<p>'+prose+'</p>' : "";
+      }
+      if(b.type==="list" && Array.isArray(b.items)) {
+        const tag=b.ordered?"ol":"ul";
+        const start=b.ordered && Number.isSafeInteger(b.start) ? ' start="'+b.start+'"' : "";
+        return '<'+tag+start+'>'+b.items.map(item=>'<li>'+inlineText(item)+'</li>').join("")+'</'+tag+'>';
+      }
+      if(b.type==="table" && Array.isArray(b.rows)) {
+        const tableRows=b.rows.map(cells=>'<tr>'+cells.map(cell=>{
+          const tag=cell.header?"th":"td";
+          const spans=["rowspan","colspan"].filter(key=>Number.isInteger(cell[key]) && cell[key]>1)
+            .map(key=>' '+key+'="'+cell[key]+'"').join("");
+          return '<'+tag+spans+'>'+inlineText(cell)+'</'+tag+'>';
+        }).join("")+'</tr>').join("");
+        return '<div class="article-table" tabindex="0" role="region" aria-label="正文表格"><table><tbody>'+tableRows+'</tbody></table></div>';
+      }
+      if(b.type==="image"){const image=pic(b.src,b.caption||"");return image?'<figure>'+contentLink(image,b.url)+(b.caption?'<figcaption>'+escapeHTML(b.caption)+'</figcaption>':"")+'</figure>':"";}
+      if(b.type==="link") return '<p>'+contentLink(escapeHTML(b.text||b.url),b.url)+'</p>';
+      return "";
+    }).join("");
   }
   function detail(row, sectionLanding = false) {
     const g = row.section;
@@ -176,22 +235,14 @@
     const parts = [link(groups[g],{section:g})];
     if(row.sub) parts.push(link(row.sub,{section:g,sub:row.sub}));
     const blocks = Array.isArray(row.blocks) ? row.blocks : [];
-    const text = typeof row.body === "string" ? row.body.trim().split(/\n\s*\n/).filter(Boolean).map(p=>'<p>'+escapeHTML(p)+'</p>').join("") : "";
     const hasInlineCover = blocks.some(b=>b?.type==="image"&&b.src===row.photo);
-    const cover = g===9||hasInlineCover ? "" : pic(row.photo,"");
-    const content = blocks.map(b=>{
-      if(!b||typeof b!=="object") return "";
-      if(b.type==="p" && b.text) return '<p>'+escapeHTML(b.text)+'</p>';
-      if(b.type==="image"){const image=pic(b.src,b.caption||"");return image?'<figure>'+image+(b.caption?'<figcaption>'+escapeHTML(b.caption)+'</figcaption>':"")+'</figure>':"";}
-      if(b.type==="link") return '<p>'+external(b.text||b.url,b.url)+'</p>';
-      return "";
-    }).join("");
-    const photos = g===9 ? (Array.isArray(row.photos)&&row.photos.length ? row.photos : row.photo?[{src:row.photo,caption:""}]:[]) : [];
+    const cover = row.showDetailCover===false || g===9 || hasInlineCover ? "" : pic(row.photo,"");
+    const inlineImages = new Set(blocks.filter(b=>b?.type==="image").map(b=>b.src));
+    const photos = g===9 ? (Array.isArray(row.photos)&&row.photos.length ? row.photos : row.photo && row.showDetailCover!==false?[{src:row.photo,caption:""}]:[]).filter(p=>!inlineImages.has(p.src)) : [];
     const photoGrid = photos.length ? '<div class="photos">'+photos.map((p,i)=>'<figure>'+pic(p.src,p.caption||row.title+" · "+(i+1))+(p.caption?'<figcaption>'+escapeHTML(p.caption)+'</figcaption>':"")+'</figure>').join("")+'</div>' : "";
     const materials = (Array.isArray(row.materials)?row.materials:[]).map(m=>m&&external(m.name||m.url,m.url)).filter(Boolean);
-    const links = materials.length?'<section class="material"><h2>课程资料</h2><ul>'+materials.map(a=>'<li>'+a+'</li>').join("")+'</ul></section>':"";
-    const source = row.originalUrl && row.originalUrl !== row.url ? '<p>'+external("查看原站详情",row.originalUrl)+'</p>' : "";
-    return '<article class="article">'+crumbs(sectionLanding?[escapeHTML(groups[g])]:parts)+'<header class="article-top"><h1>'+escapeHTML(row.title)+'</h1>'+meta(row)+(sectionLanding?add(g):"")+rowTools(row,scope,false)+'</header><div class="article-content">'+cover+text+content+photoGrid+links+(g===11?'<p>'+external(row.url,row.url)+'</p>':"")+source+'</div>'+(sectionLanding?'':link("返回"+(route.sub||pageLabel(route.section)),{section:route.section,sub:route.sub,page:route.page},"return-link"))+'</article>';
+    const links = materials.length?'<section class="material"><h2>'+(g===4?"课程资料":"资料下载")+'</h2><ul>'+materials.map(a=>'<li>'+a+'</li>').join("")+'</ul></section>':"";
+    return '<article class="article">'+crumbs(sectionLanding?[escapeHTML(groups[g])]:parts)+'<header class="article-top"><h1>'+escapeHTML(row.title)+'</h1>'+meta(row)+(sectionLanding?add(g):"")+rowTools(row,scope,false)+'</header><div class="article-content">'+cover+articleBody(row)+photoGrid+links+(g===11?'<p>'+external(row.url,row.url)+'</p>':"")+'</div>'+(sectionLanding?'':link("返回"+(route.sub||pageLabel(route.section)),{section:route.section,sub:route.sub,page:route.page},"return-link"))+'</article>';
   }
   function renderNav() {
     const active = rows.find(r=>r.id===route.item)?.section ?? route.section;
@@ -209,7 +260,8 @@
       const entries = available(g);
       return '<section class="footer-col">'+heading(g)+entries.map(row=>{
         if(g===11) return itemRow(row);
-        const line = row.body?'<p class="brief">'+escapeHTML(row.body)+'</p>':"";
+        const excerpt = row.summary || row.body;
+        const line = excerpt?'<p class="brief">'+escapeHTML(excerpt)+'</p>':"";
         return '<div class="item"><div class="item-content">'+(line||entryLink(row,escapeHTML(row.title),"item-title"))+'</div>'+rowTools(row,"")+'</div>';
       }).join("")+'</section>';
     }).join("");

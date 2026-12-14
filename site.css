@@ -203,3 +203,11 @@ footer{background:#f7f8f8;border-top:1px solid var(--line)}.footer-inner{padding
     margin: 1%;
   }
 }
+.member-entry{display:flow-root}
+.member-entry .member-photo{float:left;width:clamp(65px,13vw,96px);height:clamp(82px,16vw,120px);margin:0 14px 6px 0;object-fit:cover;object-position:50% 20%}
+.section-intro{border-bottom:1px solid var(--line);margin-bottom:10px}
+.article-content li{white-space:pre-wrap;padding-left:.15em;margin:4px 0}
+.article-table{max-width:100%;overflow-x:auto;margin:1rem 0}
+.article-table table{width:100%;border-collapse:collapse;line-height:1.5}
+.article-table td,.article-table th{min-width:5em;padding:.45em .65em;border:1px solid var(--line);text-align:left;vertical-align:top;white-space:pre-wrap}
+.article-table th{background:var(--light);font-weight:600}

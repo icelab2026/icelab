@@ -1,4 +1,5 @@
 import {connect, publish} from "./publisher.js";
+import {repository, branch} from "./site-config.js";
 
 const sections = ["新闻动态", "研究成果", "研究成员", "在研课题", "课程教学", "研讨会议", "工具资源", "关于我们", "工作简报", "实验室相册", "联系我们", "友情链接"];
 const nouns = ["新闻", "成果", "成员", "课题", "课程", "会议", "资源", "介绍", "简报", "相册", "联系方式", "友情链接"];
@@ -82,16 +83,33 @@ async function fetchSite() {
   if (!Array.isArray(rows)) throw new Error("官网内容格式异常。");
   return rows;
 }
+async function restoreCleanDraft(saved) {
+  if (!publishedRows || saved.workingHash!==saved.baseHash) return saved;
+  const hash=await digest(publishedRows);
+  if (hash===saved.baseHash) return saved;
+  if (saved.baseSha) {
+    // Pages can temporarily serve an earlier deployment after a successful publish.
+    // Only accept its different contents once they also match the repository.
+    try {
+      const response=await fetch("https://api.github.com/repos/"+repository+"/contents/content/site.json?ref="+encodeURIComponent(branch),{
+        headers:{Accept:"application/vnd.github.raw+json"}, cache:"no-store", credentials:"omit", redirect:"error",
+        referrerPolicy:"no-referrer", signal:globalThis.AbortSignal?.timeout?.(6000)
+      });
+      if (!response.ok || await digest(await response.json())!==hash) return saved;
+    } catch { return saved; }
+  }
+  return {...saved,rows:copy(publishedRows),workingHash:hash,baseHash:hash,baseSha:null};
+}
 async function initialize() {
   let saved = null;
   try {db = await openStore(); saved = await readStore();} catch {db = null; storageWarning = "此浏览器只在当前标签页保留草稿。";}
   try {publishedRows = await fetchSite();} catch (error) {if (!saved) throw error;}
-  if (saved) {draft=saved; revision=saved.revision;}
+  if (saved) {draft=await restoreCleanDraft(saved); revision=saved.revision;}
   else {
     const hash = await digest(publishedRows);
     draft = {rows:copy(publishedRows), trash:[], baseHash:hash, workingHash:hash, baseSha:null};
   }
-  frame.src="./index.html?preview=1";
+  frame.src="./index.html?preview=1&v=details1";
   draw();
   status(saved && hasChanges() ? "已恢复本机草稿。" : "点栏目旁的新增，或点条目旁的编辑。");
 }
@@ -174,6 +192,12 @@ function safeURL(value, image=false) {
   if(image && /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value))return true;
   const text=value.trim();
   if(/[\\\u0000-\u001f]/.test(text)||text.startsWith("//"))return false;
+  if(!image && /^(?:mailto:[^\s@?#]+@[^\s@?#]+|tel:\+?[\d() .-]+)$/i.test(text))return true;
+  if(!image && text.startsWith("?")){
+    const query=new URLSearchParams(text),id=query.get("item"),section=query.get("section");
+    return [...query.keys()].every(k=>["item","section","sub","page"].includes(k)) &&
+      (!id || /^[\w-]+$/.test(id)) && (section===null || /^-?\d+$/.test(section) && Number(section)>=-3 && Number(section)<sections.length) && !!(id||section);
+  }
   try {
     const url=new URL(text,new URL(".",location.href));
     if(url.username||url.password||!["http:","https:"].includes(url.protocol))return false;
@@ -230,7 +254,7 @@ function editablePhotos(parent,r) {
   });
 }
 function materials(parent,r) {
-  const group=sectionGroup(parent,"课程资料");
+  const group=sectionGroup(parent,r.section===4?"课程资料":"资料下载");
   (r.materials||[]).forEach((item,i)=>{
     const box=element("div",undefined,"entry");
     inputField(box,"资料名称",item.name,v=>item.name=v,{required:true,max:300});
@@ -239,16 +263,60 @@ function materials(parent,r) {
   });
   group.append(button("添加资料链接",()=>{(r.materials??=[]).push({name:"",url:""});markChanged();}));
 }
+function textFields(parent,part,label,{required=true,changed}={}) {
+  const update=text=>{part.text=text;changed?.();};
+  if (!part.runs?.length) {
+    inputField(parent,label,part.text,update,{area:true,required});
+    return;
+  }
+  for (const run of part.runs) {
+    inputField(parent,run.url?"链接文字":label,run.text,v=>{
+      run.text=v;update(part.runs.map(span=>span.text).join(""));
+    },{area:true});
+    if ("url" in run) inputField(parent,"链接网址或站内路径",run.url,v=>run.url=v,{validate:safeURL});
+  }
+}
+function listFields(parent,list) {
+  inputField(parent,"列表样式",list.ordered?"编号":"项目符号",v=>{
+    list.ordered=v==="编号";markChanged();
+  },{options:["编号","项目符号"]});
+  if(list.ordered)inputField(parent,"起始编号",list.start??1,v=>list.start=Number(v),{required:true,pattern:"-?[0-9]+"});
+  list.items.forEach((item,i)=>{
+    textFields(parent,item,"列表第 "+(i+1)+" 项");
+    const move=step=>{[list.items[i],list.items[i+step]]=[list.items[i+step],list.items[i]];markChanged();};
+    const up=button("此项上移",()=>move(-1)),down=button("此项下移",()=>move(1));
+    up.disabled=i===0;down.disabled=i===list.items.length-1;
+    actionRow(parent,up,down,button("移除此项",()=>{list.items.splice(i,1);markChanged();}));
+  });
+  parent.append(button("添加列表项",()=>{list.items.push({text:""});markChanged();}));
+}
+function tableFields(parent,table) {
+  const refresh=()=>{table.text=table.rows.map(row=>row.map(cell=>cell.text).join("\t")).join("\n");};
+  table.rows.forEach((row,index)=>{
+    const fields=element("details",undefined,"entry");
+    fields.append(element("summary","表格第 "+(index+1)+" 行"));
+    row.forEach((cell,i)=>{
+      const label=[(cell.header?"表头 ":"单元格 ")+(i+1)];
+      if(cell.rowspan>1)label.push("跨 "+cell.rowspan+" 行");
+      if(cell.colspan>1)label.push("跨 "+cell.colspan+" 列");
+      textFields(fields,cell,label.join(" · "),{required:false,changed:refresh});
+    });
+    parent.append(fields);
+  });
+}
 function contentBlocks(parent,r) {
-  const group=sectionGroup(parent,"正文段落、图片与链接");
+  const group=sectionGroup(parent,"正文内容");
   (r.blocks||[]).forEach((b,i)=>{
     const box=element("div",undefined,"entry");
-    if (b.type==="p")inputField(box,"段落",b.text,v=>b.text=v,{area:true,required:true});
+    if (b.type==="p")textFields(box,b,"段落");
+    else if (b.type==="list")listFields(box,b);
+    else if (b.type==="table")tableFields(box,b);
     else if(b.type==="image"){
       previewImage(box,b.src);
       if(!String(b.src||"").startsWith("data:"))inputField(box,"图片网址或站内路径",b.src,v=>b.src=v,{validate:v=>safeURL(v,true)});
       picker(box,"选择替换图片",false,images=>b.src=images[0]);
       inputField(box,"图片说明",b.caption,v=>b.caption=v);
+      inputField(box,"点击图片打开的链接（可选）",b.url,v=>b.url=v,{validate:safeURL});
     }else if (b.type==="link") {
       inputField(box,"链接文字",b.text,v=>b.text=v,{required:true});
       inputField(box,"链接网址或站内路径",b.url,v=>b.url=v,{required:true,validate:safeURL});
@@ -257,7 +325,7 @@ function contentBlocks(parent,r) {
     const up=button("上移",()=>move(-1)),down=button("下移",()=>move(1));up.disabled=i===0;down.disabled=i===r.blocks.length-1;
     actionRow(box,up,down,button("移除段落",()=>{r.blocks.splice(i,1);markChanged();}));group.append(box);
   });
-  actionRow(group,...[["段落",{type:"p",text:""}],["图片",{type:"image",src:"",caption:""}],["链接",{type:"link",text:"",url:""}]].map(([label,item])=>button("添加"+label,()=>{(r.blocks??=[]).push(item);markChanged();})));
+  actionRow(group,...[["段落",{type:"p",text:""}],["列表",{type:"list",ordered:false,items:[{text:""}]}],["图片",{type:"image",src:"",caption:""}],["链接",{type:"link",text:"",url:""}]].map(([label,item])=>button("添加"+label,()=>{(r.blocks??=[]).push(item);markChanged();})));
 }
 function renderFields() {
   const r=work;if(!r)return;
@@ -266,7 +334,7 @@ function renderFields() {
   byId("editTitle").textContent=(draft.rows.some(x=>x.id===r.id)?"编辑":"新增")+nouns[r.section];
   inputField(fields,r.section===9?"相册名称":r.section===4?"课程名称":r.section===11?"链接名称":"标题",r.title,v=>r.title=v,{required:true,max:240});
   if(r.section===2){
-    const choices=Array.from(new Set(["","实验室负责人","合作学者","实验室学生",...draft.rows.filter(x=>x.section===2&&x.sub).map(x=>x.sub),r.sub||""]));
+    const choices=Array.from(new Set(["","实验室负责人","合作学者","实验室学生",...draft.rows.filter(x=>x.section===2&&!x.hiddenFromList&&x.sub).map(x=>x.sub),r.sub||""]));
     inputField(fields,"成员分类",r.sub,v=>r.sub=v,{options:choices});
   }
   if([8,9].includes(r.section))inputField(fields,"归档年份",r.sub,v=>r.sub=v,{pattern:"[0-9]{4}年?",placeholder:"例如 2026年"});
@@ -279,14 +347,19 @@ function renderFields() {
     inputField(fields,"任课教师",r.teacher,v=>r.teacher=v,{max:160});
     inputField(fields,"开课学期",r.term,v=>r.term=v,{max:100});
   }
-  inputField(fields,r.section===4?"课程介绍":r.section===9?"相册说明":"正文",r.body,v=>r.body=v,{area:true});
+  if("summary" in r || [5,10].includes(r.section))inputField(fields,"栏目摘要",r.summary,v=>r.summary=v,{area:true});
+  if(!r.blocks?.length || r.body)inputField(fields,r.section===4?"课程介绍":r.section===9?"相册说明":"正文",r.body,v=>r.body=v,{area:true});
   if(r.section===9)editablePhotos(fields,r);
   else {
     const group=sectionGroup(fields,"封面");
     previewImage(group,r.photo);picker(group,r.photo?"更换封面图片":"选择封面图片",false,images=>r.photo=images[0]);
-    if(r.photo)group.append(button("移除封面",()=>{r.photo="";markChanged();}));
+    if(r.photo){
+      inputField(group,"详情页顶部封面",r.showDetailCover===false?"隐藏":"显示",
+        v=>r.showDetailCover=v==="显示",{options:["显示","隐藏"]});
+      group.append(button("移除封面",()=>{r.photo="";markChanged();}));
+    }
   }
-  if(r.section===4)materials(fields,r);
+  if(r.section===4 || r.materials?.length)materials(fields,r);
   if(r.section!==9 || r.blocks?.length)contentBlocks(fields,r);
 }
 function validateWork(){
@@ -297,7 +370,12 @@ function validateWork(){
   if(r.materials?.some(m=>!m.name?.trim()||!safeURL(m.url))){status("请填写每份课件的名称和有效链接。");return false;}
   if(r.photos?.some(p=>!safeURL(p.src,true))){status("请填写有效的照片链接，或移除空白照片。");return false;}
   for(const b of r.blocks||[]){
-    if((b.type==="p"&&!b.text?.trim())||(b.type==="image"&&!safeURL(b.src,true))||(b.type==="link"&&(!b.text?.trim()||!safeURL(b.url)))){status("请补全正文段落、图片或链接。");return false;}
+    const parts=b.type==="p"?[b]:b.type==="list"?b.items:[];
+    if(b.type==="list" && (!parts.length || b.ordered && b.start!=null && !Number.isSafeInteger(b.start))){status("请检查列表内容和起始编号。");return false;}
+    if(parts.some(part=>!part.text?.trim())||(b.type==="image"&&!safeURL(b.src,true))||(b.type==="link"&&(!b.text?.trim()||!safeURL(b.url)))){status("请补全正文段落、列表、图片或链接。");return false;}
+    const linkedParts=b.type==="table"?b.rows.flat():parts;
+    if(linkedParts.some(part=>part.runs?.some(run=>run.url && (!safeURL(run.url)||!run.text?.trim()))) ||
+       (b.type==="image" && b.url && !safeURL(b.url))){status("请检查正文中的链接。");return false;}
   }
   r.title=r.title.trim();
   if([8,9].includes(r.section)&&/^\d{4}$/.test(r.sub||""))r.sub+="年";
@@ -309,7 +387,7 @@ function editRecord(section,sub,row) {
   const today=new Date();
   const date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
   work=row?copy(row):{id:"item-"+crypto.randomUUID(),section,sub:sub||"",date,title:"",body:"",photo:""};
-  if(work.section===9&&!Array.isArray(work.photos))work.photos=work.photo?[{src:work.photo,caption:""}]:[];
+  if(work.section===9&&!Array.isArray(work.photos))work.photos=work.photo&&work.showDetailCover!==false?[{src:work.photo,caption:""}]:[];
   uncommitted=false;previewForm=false;
   route={section,sub:work.sub||"",item:work.id};
   renderFields();draw();status("正在编辑"+nouns[section]+"。");
@@ -363,7 +441,8 @@ function deleteRow(r) {
   },true);
 }
 async function shiftRow(r,step,sub) {
-  const rows=draft.rows.slice(),group=rows.filter(x=>x.section===r.section&&(!sub||x.sub===sub));
+  if(r.hiddenFromList)return;
+  const rows=draft.rows.slice(),group=rows.filter(x=>!x.hiddenFromList&&x.section===r.section&&(!sub||x.sub===sub));
   const target=group[group.findIndex(x=>x.id===r.id)+step];if(!target)return;
   const i=rows.findIndex(row=>row.id===r.id),j=rows.indexOf(target);
   if(i<0||j<0)return;
