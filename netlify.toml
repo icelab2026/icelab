@@ -1,0 +1,7 @@
+[build]
+  publish = "netlify/public"
+  functions = "netlify/functions"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify netlify.toml package.json"
+
+[functions]
+  node_bundler = "esbuild"
